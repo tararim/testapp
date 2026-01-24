@@ -1,72 +1,61 @@
-// 1. Настройка подключения (Вставь свой URL!)
+// 1. Конфигурация
 const SUPABASE_URL = 'https://jqbvfmakpwviovipzgjt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_QH6ou_IEUK_oLWbFtnVvFw_WeMnChqQ';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// 2. Инициализация Telegram Web App
+// 2. Инициализация Telegram
 const tg = window.Telegram.WebApp;
-tg.expand(); // Разворачиваем приложение на весь экран
+tg.expand();
 
-// 3. Главная функция загрузки данных пирата
+// 3. Основная логика
 async function loadPlayerData() {
-    const user = tg.initDataUnsafe.user;
+    // Включаем тестового юзера, если открыто не в Telegram
+    const user = tg.initDataUnsafe.user || { id: 777, username: 'Test_Pirate' };
 
-    if (!user) {
-        console.error("Пользователь не найден! Запусти через Telegram.");
-        document.body.innerHTML = "<h1>Пожалуйста, запустите игру через бота!</h1>";
-        return;
-    }
+    console.log("Загрузка данных для:", user.username);
 
-    // Пробуем найти пирата в базе по его Telegram ID
+    // Запрос к базе
     let { data: profile, error } = await supabaseClient
         .from('profiles')
         .select('*')
         .eq('id', user.id)
         .single();
 
-    // Если такого пирата еще нет — регистрируем новичка
+    // Если игрока нет — создаем
     if (!profile) {
-        console.log("Новый пират на борту! Регистрируем...");
-        const { data: newProfile, error: insertError } = await supabaseClient
+        console.log("Регистрация нового пирата...");
+        const { data: newProfile, error: insErr } = await supabaseClient
             .from('profiles')
-            .insert([
-                { 
-                    id: user.id, 
-                    username: user.username || 'Brave Pirate', 
-                    gold: 100, // Стартовый капитал
-                    level: 1 
-                }
-            ])
+            .insert([{ 
+                id: user.id, 
+                username: user.username || 'Brave Pirate', 
+                gold: 100 
+            }])
             .select()
             .single();
-        
         profile = newProfile;
     }
 
-    // 4. Отображаем данные на экране
-    // Убедись, что в HTML есть элементы с этими id!
+    // 4. ОТОБРАЖЕНИЕ (обновляем все элементы из HTML)
     if (profile) {
-        document.getElementById('player-name').innerText = profile.username;
-        document.getElementById('gold-count').innerText = profile.gold;
-        document.getElementById('player-level').innerText = `Уровень: ${profile.level}`;
+        // Системный блок
+        if(document.getElementById('player-name')) document.getElementById('player-name').innerText = profile.username;
+        if(document.getElementById('gold-count')) document.getElementById('gold-count').innerText = profile.gold;
+        
+        // Красивый игровой баланс
+        if(document.getElementById('gold-balance')) document.getElementById('gold-balance').innerText = profile.gold;
+        if(document.getElementById('diamond-balance')) document.getElementById('diamond-balance').innerText = profile.diamonds || 0;
     }
 }
 
-// Запускаем всё при загрузке страницы
+// Запуск
 tg.ready();
 loadPlayerData();
 
-
-
-
-
-// Тестовая проверка связи
+// Проверка связи
 async function testConnection() {
-    const { data, error } = await supabaseClient.from('profiles').select('count');
-    if (error) {
-        console.error("Ошибка подключения к Supabase:", error.message);
-    } else {
-        console.log("Связь с базой установлена! Найдено записей:", data);
-    }
+    const { data, error } = await supabaseClient.from('profiles').select('*').limit(1);
+    if (error) console.error("Ошибка подключения:", error.message);
+    else console.log("Связь с Supabase ОК!");
 }
 testConnection();

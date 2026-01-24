@@ -4,100 +4,64 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pirate Bay - Mini App</title>
-    <link rel="stylesheet" href="style.css?v=1.3">
+    <link rel="stylesheet" href="style.css?v=1.4">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
-
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-
-
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
     <div class="app-container">
         <header class="header">
-                <div class="stats">
-    <p>Капитан: <span id="player-name">Загрузка...</span></p>
-    <p>Золото: <span id="gold-count">0</span> 💰</p>
-    <p id="player-level">Уровень: 1</p>
-</div>
+            <div class="stats" style="background: rgba(0,0,0,0.2); padding: 5px; font-size: 0.8rem;">
+                <p>Капитан: <span id="player-name">Загрузка...</span></p>
+                <p>Золото в базе: <span id="gold-count">0</span> 💰</p>
+                <p id="player-level">Уровень: 1</p>
+            </div>
+
             <div class="header-top">
                 <i class="fas fa-arrow-left"></i>
-                <span class="app-title"> 1 te1stxapp</span>
+                <span class="app-title">Pirate Bay Online</span>
                 <i class="fas fa-check-square"></i>
             </div>
+
             <div class="balance-bar">
                 <div class="balance-item">
                     <img src="https://em-content.zobj.net/source/apple/354/skull-and-crossbones_2620-fe0f.png" alt="Skull" class="currency-icon">
-                    <span id="gold-balance">112500</span>
+                    <span id="gold-balance">0</span>
                 </div>
                 <div class="balance-item">
                     <i class="fas fa-gem currency-icon gem-icon"></i>
-                    <span id="diamond-balance">85,4</span>
+                    <span id="diamond-balance">0</span>
                 </div>
                 <div class="balance-item user-profile">
                     <img src="https://em-content.zobj.net/source/apple/354/man-pirate_1f468-200d-2620-fe0f.png" alt="User" class="profile-icon">
-                </div>
-            </div>
-             <div class="balance-bar secondary-balance">
-                <div class="balance-item">
-                    <img src="https://em-content.zobj.net/source/apple/354/skull-and-crossbones_2620-fe0f.png" alt="Skull" class="currency-icon">
-                    <span id="secondary-gold-balance">1250</span>
-                </div>
-                <div class="balance-item">
-                    <i class="fas fa-gem currency-icon gem-icon"></i>
-                    <span id="secondary-diamond-balance">800</span>
-                </div>
-                <div class="map-icon-container">
-                    <img src="https://em-content.zobj.net/source/apple/354/world-map_1f5fa-fe0f.png" alt="Map" class="map-icon">
                 </div>
             </div>
         </header>
 
         <main class="main-content">
             <div class="card-container">
-                <h2 class="card-title">Pirate Bay1</h2>
+                <h2 class="card-title">Остров Сокровищ</h2>
                 <button class="action-button" id="search-treasure-btn">
-                    <i class="fas fa-pickaxe"></i> Искать Клад
+                    <i class="fas fa-hammer"></i> Искать Клад
                 </button>
                 <div class="item-info">
-                    <p>Ваша кирка: <span id="current-pickaxe">Деревянная</span></p>
-                    <p>Везучий клад: <span id="lucky-treasure-timer">через 0:59</span></p>
+                    <p>Инструмент: <span id="current-pickaxe">Деревянная кирка</span></p>
+                    <p>До клада: <span id="lucky-treasure-timer">0:59</span></p>
                 </div>
-            </div>
-
-            <div class="info-block">
-                <p><i class="fas fa-pickaxe"></i> Ваша кирка:</p>
-                <p>Секущий клад: <span id="cutting-treasure-timer">через 0:59</span></p>
             </div>
         </main>
 
         <nav class="navigation">
-            <button class="nav-button active">
-                <i class="fas fa-store"></i>
-                <span>Магазин</span>
-            </button>
-            <button class="nav-button">
-                <i class="fas fa-user-friends"></i>
-                <span>Инвенторг</span>
-            </button>
-            <button class="nav-button">
-                <i class="fas fa-scroll"></i>
-                <span>Миссии</span>
-            </button>
-            <button class="nav-button">
-                <i class="fas fa-cogs"></i>
-                <span>Лицензия</span>
-            </button>
+            <button class="nav-button active"><i class="fas fa-store"></i><span>Магазин</span></button>
+            <button class="nav-button"><i class="fas fa-user-friends"></i><span>Команда</span></button>
+            <button class="nav-button"><i class="fas fa-scroll"></i><span>Миссии</span></button>
+            <button class="nav-button"><i class="fas fa-cogs"></i><span>Настройки</span></button>
         </nav>
     </div>
 
     <script src="script.js"></script>
 </body>
 </html>
-
-
-
-
-
