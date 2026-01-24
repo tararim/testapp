@@ -55,3 +55,18 @@ async function loadPlayerData() {
 // Запускаем всё при загрузке страницы
 tg.ready();
 loadPlayerData();
+
+
+
+
+
+// Тестовая проверка связи
+async function testConnection() {
+    const { data, error } = await supabaseClient.from('profiles').select('count');
+    if (error) {
+        console.error("Ошибка подключения к Supabase:", error.message);
+    } else {
+        console.log("Связь с базой установлена! Найдено записей:", data);
+    }
+}
+testConnection();
