@@ -1,45 +1,57 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const goldBalance = document.getElementById('gold-balance');
-    const searchTreasureBtn = document.getElementById('search-treasure-btn');
-    const luckyTreasureTimer = document.getElementById('lucky-treasure-timer');
-    const cuttingTreasureTimer = document.getElementById('cutting-treasure-timer');
+// 1. Настройка подключения (Вставь свой URL!)
+const SUPABASE_URL = 'https://jqbvfmakpwviovipzgjt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_QH6ou_IEUK_oLWbFtnVvFw_WeMnChqQ';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let currentGold = parseInt(goldBalance.textContent);
-    let luckyTimerSeconds = 59;
-    let cuttingTimerSeconds = 59;
+// 2. Инициализация Telegram Web App
+const tg = window.Telegram.WebApp;
+tg.expand(); // Разворачиваем приложение на весь экран
 
-    // Функция для обновления таймеров
-    function updateTimers() {
-        if (luckyTimerSeconds > 0) {
-            luckyTimerSeconds--;
-            luckyTreasureTimer.textContent = `через 0:${luckyTimerSeconds < 10 ? '0' : ''}${luckyTimerSeconds}`;
-        } else {
-            luckyTreasureTimer.textContent = 'Готов!';
-            // Здесь можно добавить логику для нового клада
-        }
+// 3. Главная функция загрузки данных пирата
+async function loadPlayerData() {
+    const user = tg.initDataUnsafe.user;
 
-        if (cuttingTimerSeconds > 0) {
-            cuttingTimerSeconds--;
-            cuttingTreasureTimer.textContent = `через 0:${cuttingTimerSeconds < 10 ? '0' : ''}${cuttingTimerSeconds}`;
-        } else {
-            cuttingTreasureTimer.textContent = 'Готов!';
-            // Здесь можно добавить логику для нового клада
-        }
+    if (!user) {
+        console.error("Пользователь не найден! Запусти через Telegram.");
+        document.body.innerHTML = "<h1>Пожалуйста, запустите игру через бота!</h1>";
+        return;
     }
 
-    // Обработчик клика по кнопке "Искать Клад"
-    searchTreasureBtn.addEventListener('click', () => {
-        // Пока просто увеличиваем золото
-        currentGold += 10; // Добавляем 10 золота за каждый клик
-        goldBalance.textContent = currentGold;
+    // Пробуем найти пирата в базе по его Telegram ID
+    let { data: profile, error } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
 
-        // В будущем здесь будет отправляться запрос на сервер (Supabase)
-        console.log('Клад найден! Баланс:', currentGold);
-    });
+    // Если такого пирата еще нет — регистрируем новичка
+    if (!profile) {
+        console.log("Новый пират на борту! Регистрируем...");
+        const { data: newProfile, error: insertError } = await supabaseClient
+            .from('profiles')
+            .insert([
+                { 
+                    id: user.id, 
+                    username: user.username || 'Brave Pirate', 
+                    gold: 100, // Стартовый капитал
+                    level: 1 
+                }
+            ])
+            .select()
+            .single();
+        
+        profile = newProfile;
+    }
 
-    // Обновляем таймеры каждую секунду
-    setInterval(updateTimers, 1000);
+    // 4. Отображаем данные на экране
+    // Убедись, что в HTML есть элементы с этими id!
+    if (profile) {
+        document.getElementById('player-name').innerText = profile.username;
+        document.getElementById('gold-count').innerText = profile.gold;
+        document.getElementById('player-level').innerText = `Уровень: ${profile.level}`;
+    }
+}
 
-    // Initial update
-    updateTimers();
-});
+// Запускаем всё при загрузке страницы
+tg.ready();
+loadPlayerData();
